@@ -1,68 +1,174 @@
-\# Test Cases: Word List App
+# Test Cases: Word List App
 
+**Tester:** Mark Lourence Panaligan
+**App version:** 1.0
+**Browser:** [Chrome / Edge, version]
+**Test date:** December 13, 2026
 
+## Summary
 
-\*\*Tester:\*\* Mark Lourence Panaligan
+- Total: 8
+- Passed: 0
+- Failed: 0
 
-\*\*App version:\*\* 1.0
+| ID | Test | Result | Bug |
+|----|------|--------|-----|
+| TC-001 | Register with valid data | | |
+| TC-002 | Register with a short password | | |
+| TC-003 | Register with an empty username | | |
+| TC-004 | Register with a taken username | | |
+| TC-005 | Login with valid data | | |
+| TC-006 | Login with a wrong password | | |
+| TC-007 | Add a word | | |
+| TC-008 | Add a word with an empty meaning | | |
 
-\*\*Browser:\*\* \[Chrome / Edge, version]
+---
 
-\*\*Test date:\*\* December 13, 2026
+## TC-001: Register with valid data
 
+**Steps**
+1. Open http://localhost:3000
+2. Enter a new username, for example `tester1`
+3. Enter a password of 6 or more characters
+4. Click Register
 
+**Expected:** The message "Registered successfully" is shown
 
-\## Results summary
+**Actual:**
 
-\- Total: 8
+**Result:**
 
-\- Passed: 0
+**Bug:**
 
-\- Failed: 0
+---
 
+## TC-002: Register with a short password
 
+**Steps**
+1. Open http://localhost:3000
+2. Enter a new username
+3. Enter the password `123`
+4. Click Register
 
-\## Register
+**Expected:** An error says the password must be at least 6 characters
 
+**Actual:**
 
+**Result:**
 
-| ID | Test | Steps | Expected | Actual | Result | Bug |
+**Bug:**
 
-|----|------|-------|----------|--------|--------|-----|
+---
 
-| TC-001 | Register with valid data | 1. Open the app 2. Enter a new username and a 6+ character password 3. Click Register | "Registered successfully" is shown | | | |
+## TC-003: Register with an empty username
 
-| TC-002 | Register with a short password | Enter password "123" and click Register | Error: password must be at least 6 characters | | | |
+**Steps**
+1. Open http://localhost:3000
+2. Leave the username empty
+3. Enter a valid password
+4. Click Register
 
-| TC-003 | Register with an empty username | Leave the username empty and click Register | Error: username and password are required | | | |
+**Expected:** An error says username and password are required
 
-| TC-004 | Register with a taken username | Register the same username twice | Error: username already taken | | | |
+**Actual:**
 
+**Result:**
 
+**Bug:**
 
-\## Login
+---
 
+## TC-004: Register with a taken username
 
+**Precondition:** `tester1` is already registered (TC-001)
 
-| ID | Test | Steps | Expected | Actual | Result | Bug |
+**Steps**
+1. Open http://localhost:3000
+2. Enter the username `tester1`
+3. Enter a valid password
+4. Click Register
 
-|----|------|-------|----------|--------|--------|-----|
+**Expected:** An error says the username is already taken
 
-| TC-005 | Login with valid data | Enter the registered username and password and click Login | The word list page opens | | | |
+**Actual:**
 
-| TC-006 | Login with a wrong password | Enter a valid username and a wrong password | Error: invalid username or password | | | |
+**Result:**
 
+**Bug:**
 
+---
 
-\## Words
+## TC-005: Login with valid data
 
+**Precondition:** `tester1` is already registered (TC-001)
 
+**Steps**
+1. Open http://localhost:3000
+2. Enter the username `tester1` and the correct password
+3. Click Login
 
-| ID | Test | Steps | Expected | Actual | Result | Bug |
+**Expected:** The login form disappears and the word list page opens
 
-|----|------|-------|----------|--------|--------|-----|
+**Actual:**
 
-| TC-007 | Add a word | Log in, enter word and meaning, click Add word | "Word added" is shown and the word appears in the list | | | |
+**Result:**
 
-| TC-008 | Add a word with an empty meaning | Enter a word only and click Add word | Error: word and meaning are required | | | |
+**Bug:**
 
+---
+
+## TC-006: Login with a wrong password
+
+**Precondition:** `tester1` is already registered (TC-001)
+
+**Steps**
+1. Open http://localhost:3000
+2. Enter the username `tester1`
+3. Enter a wrong password
+4. Click Login
+
+**Expected:** An error says invalid username or password, and the login form stays visible
+
+**Actual:**
+
+**Result:**
+
+**Bug:**
+
+---
+
+## TC-007: Add a word
+
+**Precondition:** You are logged in as `tester1`
+
+**Steps**
+1. In "Add a word", enter the word `brave`
+2. Enter the meaning `ready to face danger`
+3. Click Add word
+
+**Expected:** The message "Word added" is shown and `brave` appears in "My words"
+
+**Actual:**
+
+**Result:**
+
+**Bug:**
+
+---
+
+## TC-008: Add a word with an empty meaning
+
+**Precondition:** You are logged in as `tester1`
+
+**Steps**
+1. In "Add a word", enter the word `calm`
+2. Leave the meaning empty
+3. Click Add word
+
+**Expected:** An error says word and meaning are required, and `calm` is not added to the list
+
+**Actual:**
+
+**Result:**
+
+**Bug:**
