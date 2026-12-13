@@ -34,7 +34,7 @@
 
 **Expected:** The message "Registered successfully" is shown
 
-**Actual:**
+**Actual:*Pass*
 
 **Result:**
 
