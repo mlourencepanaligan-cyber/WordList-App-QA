@@ -13,14 +13,14 @@
 
 | ID | Test | Result | Bug |
 |----|------|--------|-----|
-| TC-001 | Register with valid data | | |
-| TC-002 | Register with a short password | | |
-| TC-003 | Register with an empty username | | |
-| TC-004 | Register with a taken username | | |
-| TC-005 | Login with valid data | | |
-| TC-006 | Login with a wrong password | | |
-| TC-007 | Add a word | | |
-| TC-008 | Add a word with an empty meaning | | |
+| TC-001 | Register with valid data |  |  |
+| TC-002 | Register with a short password |  |  |
+| TC-003 | Register with an empty username |  |  |
+| TC-004 | Register with a taken username |  |  |
+| TC-005 | Login with valid data |  |  |
+| TC-006 | Login with a wrong password |  |  |
+| TC-007 | Add a word |  |  |
+| TC-008 | Add a word with an empty meaning |  |  |
 
 ---
 
@@ -52,9 +52,9 @@
 
 **Expected:** An error says the password must be at least 6 characters
 
-**Actual:**
+**Actual:*Warning*
 
-**Result:**
+**Result:*warning*
 
 **Bug:**
 
