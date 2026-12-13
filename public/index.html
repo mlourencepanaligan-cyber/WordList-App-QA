@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word List</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 0 12px; }
+  input, button { padding: 8px; margin: 4px 0; }
+  input { width: 100%; box-sizing: border-box; }
+  .error { color: #b00020; }
+  .ok { color: #1b7f3b; }
+  ul { padding: 0; }
+  li { border-bottom: 1px solid #ddd; padding: 8px 0; list-style: none; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>Word List</h1>
+
+<section id="auth-section">
+  <h2>Login or Register</h2>
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <button id="login-btn">Login</button>
+  <button id="register-btn">Register</button>
+  <p id="auth-message" role="alert"></p>
+</section>
+
+<section id="app-section" class="hidden">
+  <button id="logout-btn">Logout</button>
+  <h2>Add a word</h2>
+  <input id="word" placeholder="Word">
+  <input id="meaning" placeholder="Meaning">
+  <input id="example" placeholder="Example sentence (optional)">
+  <button id="save-btn">Add word</button>
+  <button id="cancel-edit-btn" class="hidden">Cancel edit</button>
+  <p id="word-message" role="alert"></p>
+
+  <h2>My words</h2>
+  <input id="search" placeholder="Search words">
+  <ul id="word-list"></ul>
+</section>
+
+<script>
+let token = null;
+let editingId = null;
+const $ = (id) => document.getElementById(id);
+
+function say(el, text, ok) {
+  el.textContent = text;
+  el.className = ok ? 'ok' : 'error';
+}
+
+async function api(path, method = 'GET', body) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, data };
+}
+
+$('register-btn').onclick = async () => {
+  const r = await api('/api/register', 'POST', { username: $('username').value, password: $('password').value });
+  say($('auth-message'), r.ok ? r.data.message : r.data.error, r.ok);
+};
+
+$('login-btn').onclick = async () => {
+  const r = await api('/api/login', 'POST', { username: $('username').value, password: $('password').value });
+  if (!r.ok) return say($('auth-message'), r.data.error, false);
+  token = r.data.token;
+  $('auth-section').classList.add('hidden');
+  $('app-section').classList.remove('hidden');
+  loadWords();
+};
+
+$('logout-btn').onclick = () => {
+  token = null;
+  $('app-section').classList.add('hidden');
+  $('auth-section').classList.remove('hidden');
+  $('auth-message').textContent = '';
+};
+
+async function loadWords() {
+  const r = await api('/api/words?search=' + encodeURIComponent($('search').value));
+  const list = $('word-list');
+  list.innerHTML = '';
+  (r.data || []).forEach((w) => {
+    const li = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = w.word;
+    const text = document.createElement('span');
+    text.textContent = ' - ' + w.meaning + (w.example ? ' (' + w.example + ')' : '');
+    const edit = document.createElement('button');
+    edit.textContent = 'Edit';
+    edit.onclick = () => startEdit(w);
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    del.onclick = async () => { await api('/api/words/' + w.id, 'DELETE'); loadWords(); };
+    li.append(title, text, ' ', edit, del);
+    list.appendChild(li);
+  });
+}
+
+function startEdit(w) {
+  editingId = w.id;
+  $('word').value = w.word;
+  $('meaning').value = w.meaning;
+  $('example').value = w.example || '';
+  $('save-btn').textContent = 'Save changes';
+  $('cancel-edit-btn').classList.remove('hidden');
+}
+
+function resetForm() {
+  editingId = null;
+  $('word').value = '';
+  $('meaning').value = '';
+  $('example').value = '';
+  $('save-btn').textContent = 'Add word';
+  $('cancel-edit-btn').classList.add('hidden');
+}
+
+$('cancel-edit-btn').onclick = resetForm;
+
+$('save-btn').onclick = async () => {
+  const body = { word: $('word').value, meaning: $('meaning').value, example: $('example').value };
+  const r = editingId
+    ? await api('/api/words/' + editingId, 'PUT', body)
+    : await api('/api/words', 'POST', body);
+  if (!r.ok) return say($('word-message'), r.data.error, false);
+  say($('word-message'), editingId ? 'Word updated' : 'Word added', true);
+  resetForm();
+  loadWords();
+};
+
+$('search').oninput = loadWords;
+</script>
+</body>
+</html>
